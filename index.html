@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gaben ClashLab">
+  <meta name="theme-color" content="#0D1110">
+  <link rel="apple-touch-icon" href="ikon.jpg">
+  <link rel="icon" type="image/jpeg" href="ikon.jpg">
+  <link rel="manifest" href="manifest.json">
+  <title>Gaben ClashLab</title>
+  <style>
+    :root {
+      --bg: #0D1110;
+      --card: #151B19;
+      --card-alt: #1B2320;
+      --border: #222B28;
+      --text: #E5E7EB;
+      --muted: #8A9490;
+      --accent: #34D399;
+      --accent-dark: #059669;
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --slate-blue: #60A5FA;
+      --slate-blue-bg: rgba(96, 165, 250, 0.15);
+      --win: #34D399;
+      --lose: #EF4444;
+      --warn: #F59E0B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.4;
+      padding-bottom: 44px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .app-title {
+      font-size: 20px; font-weight: 800; letter-spacing: 0.3px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .app-title span { color: var(--accent); }
+    .lab-pill {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      background: var(--amber-bg); color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 1px 6px; border-radius: 99px; letter-spacing: 0.5px;
+    }
+    .week-row {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
+      margin-top: 2px;
+    }
+    .week-row input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 3px 7px; border-radius: 6px; width: 105px; font-size: 12px;
+    }
+    .btn {
+      background: var(--card-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; position: relative;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-accent {
+      background: var(--accent-dark); border-color: var(--accent); color: #fff;
+    }
+    .btn-amber {
+      background: var(--amber-bg); border-color: var(--amber); color: var(--amber);
+    }
+    .btn-blue {
+      background: var(--slate-blue-bg); border-color: rgba(96, 165, 250, 0.45); color: var(--slate-blue);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.5); color: #FCA5A5;
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-xs { padding: 3px 6px; font-size: 11px; border-radius: 5px; }
+    .badge-dot {
+      position: absolute; top: -4px; right: -4px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--amber); display: none;
+    }
+    .export-banner {
+      background: var(--amber-bg); border-bottom: 1px solid var(--amber);
+      color: #FCD34D; padding: 8px 14px; font-size: 12px;
+      display: none; justify-content: space-between; align-items: center;
+    }
+    .nav-row {
+      display: grid; gap: 6px; margin-bottom: 6px;
+    }
+    .nav-row.rounds { grid-template-columns: repeat(5, 1fr); }
+    .nav-row.tools { grid-template-columns: repeat(3, 1fr); margin-bottom: 0; }
+    .tab-btn {
+      background: var(--bg); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 4px; font-size: 12px; font-weight: 600;
+      text-align: center; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-dark); color: #fff; border-color: var(--accent);
+    }
+    main { padding: 12px; max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-weight: 700; font-size: 15px; color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 650px) {
+      .round-split { grid-template-columns: 1fr; }
+    }
+    .lane-box {
+      background: var(--card-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    }
+    .lane-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-weight: 700;
+    }
+    .lane-stats {
+      font-size: 11px; color: var(--muted); margin-bottom: 8px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .tag-blue {
+      background: var(--slate-blue-bg); color: var(--slate-blue);
+      padding: 1px 6px; border-radius: 4px; font-weight: 600; font-size: 11px;
+    }
+    .tag-amber {
+      background: var(--amber-bg); color: var(--amber);
+      padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 10px;
+    }
+    .diff-badge {
+      padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 11px;
+    }
+    .diff-win { background: rgba(52, 211, 153, 0.18); color: var(--win); }
+    .diff-lose { background: rgba(239, 68, 68, 0.18); color: #F87171; }
+    .player-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 7px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; margin-bottom: 4px; font-size: 12px; gap: 6px;
+    }
+    .player-row.is-locked {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.05);
+    }
+    .player-info { display: flex; flex-direction: column; min-width: 0; }
+    .player-name-line {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .player-sub { font-size: 10px; color: var(--muted); }
+    .player-actions { display: flex; gap: 3px; flex-shrink: 0; align-items: center; }
+    input[type="text"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; font-size: 13px; font-family: inherit;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 110px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: none; justify-content: center; align-items: center;
+      padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; width: 100%; max-width: 520px;
+      max-height: 88vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--accent); }
+    .match-line {
+      padding: 6px 8px; background: var(--bg); border-radius: 6px;
+      margin-bottom: 5px; font-size: 12px; border-left: 3px solid var(--slate-blue);
+    }
+    .match-round {
+      font-weight: 700; color: var(--amber); margin: 10px 0 5px; font-size: 13px;
+    }
+    .sim-metric-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .sim-metric-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px; text-align: center;
+    }
+    .sim-metric-label { font-size: 10px; color: var(--muted); }
+    .sim-metric-val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <div id="exportBanner" class="export-banner">
+    <span>⚠️ 25+ changes made since last backup! Export recommended.</span>
+    <button class="btn btn-sm btn-amber" onclick="exportData()">Export Now</button>
+  </div>
+
+  <header>
+    <div class="top-bar">
+      <div>
+        <div class="app-title"><span>Gaben</span> ClashLab <span class="lab-pill">v1.0</span></div>
+        <div class="week-row">
+          <span>Week:</span>
+          <input type="text" id="weekInput" placeholder="21.12.2026" onchange="updateWeek(this.value)">
+        </div>
+      </div>
+      <button class="btn" onclick="openOptionModal()">
+        ⚙️ Option
+        <span id="optionBadge" class="badge-dot"></span>
+      </button>
+    </div>
+
+    <div class="nav-row rounds" id="navRounds">
+      <button class="tab-btn active" data-tab="r1" onclick="switchTab('r1')">Round 1</button>
+      <button class="tab-btn" data-tab="r2" onclick="switchTab('r2')">Round 2</button>
+      <button class="tab-btn" data-tab="r3" onclick="switchTab('r3')">Round 3</button>
+      <button class="tab-btn" data-tab="r4" onclick="switchTab('r4')">Round 4</button>
+      <button class="tab-btn" data-tab="r5" onclick="switchTab('r5')">Round 5</button>
+    </div>
+    <div class="nav-row tools" id="navTools">
+      <button class="tab-btn" data-tab="guilds" onclick="switchTab('guilds')">Guilds</button>
+      <button class="tab-btn" data-tab="results" onclick="switchTab('results')">Results</button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">History</button>
+    </div>
+  </header>
+
+  <main id="appMain"></main>
+
+  <!-- Option Modal -->
+  <div id="optionModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">⚙️ Option & Settings</span>
+        <button class="btn btn-sm" onclick="closeModal('optionModal')">✕</button>
+      </div>
+
+      <div class="card" style="background:var(--card-alt)">
+        <div style="font-weight:700; margin-bottom:6px;">Own Guild Info</div>
+        <label>Guild Name</label>
+        <input type="text" id="optOwnName" placeholder="Ð3VŁ Chilligans">
+        <label>Server</label>
+        <input type="text" id="optOwnServer" placeholder="158">
+        <button class="btn btn-accent" style="margin-top:10px; width:100%;" onclick="saveOwnGuildInfo()">Save</button>
+      </div>
+
+      <div class="card" style="background:var(--card-alt)">
+        <div style="font-weight:700; margin-bottom:6px;">Backup (Export / Import)</div>
+        <div class="grid-2">
+          <button class="btn btn-accent" onclick="exportData()">⬇️ Export JSON</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+
+      <div class="card" style="background:var(--card-alt)">
+        <div style="font-weight:700; margin-bottom:6px;">Archive (Last 10 Weeks)</div>
+        <select id="archiveSelect"></select>
+        <button class="btn" style="margin-top:8px; width:100%;" onclick="loadFromArchive()">Load Selected Week</button>
+      </div>
+
+      <button class="btn btn-danger" style="width:100%;" onclick="archiveAndNewWeek()">
+        📦 Close Week (Archive + New Week)
+      </button>
+    </div>
+  </div>
+
+  <!-- Members Modal -->
+  <div id="membersModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="membersModalTitle">Members</span>
+        <button class="btn btn-sm" onclick="closeModal('membersModal')">✕</button>
+      </div>
+      <div id="membersModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Simulator Modal -->
+  <div id="simModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">🧪 ClashLab Monte Carlo AI</span>
+        <button class="btn btn-sm" onclick="closeModal('simModal')">✕</button>
+      </div>
+      <div id="simModalBody"></div>
+    </div>
+  </div>
+
+  <script src="simulator.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
